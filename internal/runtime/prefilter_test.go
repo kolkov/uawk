@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -320,6 +321,37 @@ func TestLiteralPrefiltering(t *testing.T) {
 			}
 			if !tt.want && idx != nil {
 				t.Errorf("FindStringIndex(%q) = %v, want nil", tt.input, idx)
+			}
+		})
+	}
+}
+
+// The regex engine matches each invalid UTF-8 input byte as U+FFFD, so a pattern
+// literal that contains U+FFFD matches strings holding invalid bytes. Raw-byte
+// prefix, suffix and Contains comparisons cannot see that, so such literals must
+// never be used for prefiltering. The oracle is stdlib regexp, which treats
+// invalid bytes the same way.
+func TestPrefilterNeverRejectsReplacementCharMatches(t *testing.T) {
+	tests := []struct {
+		name    string
+		pattern string
+		input   string
+	}{
+		{"required replacement char", "�", "\xe9"},
+		{"required replacement char in text", "a�b", "a\xe9b"},
+		{"prefix replacement char", "^�", "\xe9"},
+		{"suffix replacement char", "�$", "\xe9"},
+		{"prefix ends before replacement char", "^a�", "a\xe9"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if !regexp.MustCompile(tt.pattern).MatchString(tt.input) {
+				t.Fatalf("oracle: regexp %q does not match %q", tt.pattern, tt.input)
+			}
+			if li := extractLiterals(tt.pattern); li != nil && li.CanReject(tt.input) {
+				t.Errorf("extractLiterals(%q) = %+v rejects %q, which the regex matches",
+					tt.pattern, li, tt.input)
 			}
 		})
 	}
