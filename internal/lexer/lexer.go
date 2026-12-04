@@ -10,7 +10,7 @@ import (
 // Lexer tokenizes AWK source code.
 type Lexer struct {
 	src     []byte         // Source code
-	ch      byte           // Current character (0 at EOF)
+	ch      byte           // Current byte (0 at EOF)
 	offset  int            // Current byte offset
 	pos     token.Position // Current position
 	nextPos token.Position // Position of next character
@@ -246,6 +246,9 @@ func (l *Lexer) scan() Token {
 		if isIdentStart(l.ch) {
 			return l.scanIdent(pos)
 		}
+		if l.ch >= utf8.RuneSelf {
+			return l.scanNonASCII(pos)
+		}
 		ch := l.ch
 		l.next()
 		return Token{Type: token.ILLEGAL, Pos: pos, Value: string(ch)}
@@ -426,6 +429,23 @@ func (l *Lexer) scanIdent(pos token.Position) Token {
 	return Token{Type: token.LookupIdent(name), Pos: pos, Value: name}
 }
 
+// scanNonASCII returns an ILLEGAL token for a non-ASCII character outside a
+// string, regex or comment. It consumes the whole UTF-8 sequence, so the error
+// shows the character rather than its first byte; an invalid byte is shown as
+// \xNN.
+func (l *Lexer) scanNonASCII(pos token.Position) Token {
+	r, size := utf8.DecodeRune(l.src[pos.Offset:])
+	value := string(l.src[pos.Offset : pos.Offset+size])
+	if r == utf8.RuneError && size == 1 {
+		const hex = "0123456789abcdef"
+		value = `\x` + string([]byte{hex[l.ch>>4], hex[l.ch&0xf]})
+	}
+	for range size {
+		l.next()
+	}
+	return Token{Type: token.ILLEGAL, Pos: pos, Value: value}
+}
+
 // endOffset returns the correct end offset for slicing l.src.
 // At EOF, l.pos is not updated, so we use len(l.src); otherwise l.pos.Offset.
 func (l *Lexer) endOffset() int {
@@ -489,20 +509,11 @@ func (l *Lexer) next() {
 
 	l.pos = l.nextPos
 
-	// Handle UTF-8
-	if l.src[l.offset] >= utf8.RuneSelf {
-		r, size := utf8.DecodeRune(l.src[l.offset:])
-		l.offset += size
-		l.nextPos.Column += size
-		l.nextPos.Offset = l.offset
-		if r == '\n' {
-			l.nextPos.Line++
-			l.nextPos.Column = 1
-		}
-		l.ch = byte(r) // Note: multi-byte runes become single byte (simplified)
-		return
-	}
-
+	// Source is scanned byte by byte, never decoded. All AWK syntax is ASCII,
+	// and every byte of a multi-byte UTF-8 character is >= 0x80, so it can't be
+	// mistaken for a quote, slash, backslash or newline. Strings, regexes and
+	// comments therefore keep non-ASCII bytes exactly as written, including
+	// bytes that aren't valid UTF-8.
 	l.ch = l.src[l.offset]
 	l.offset++
 	l.nextPos.Column++

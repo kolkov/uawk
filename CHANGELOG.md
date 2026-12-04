@@ -31,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/pre-release-check.sh` — quality checks are listed in CONTRIBUTING.md
 
 ### Fixed
+- String literals with non-ASCII text were silently corrupted (present in v0.2.3): the lexer
+  kept only the low byte of each UTF-8 character, so `print "привет"` printed garbage, and
+  a character whose low byte is a quote, slash, backslash, newline or NUL ended a string, a
+  regex or the whole program early. Programs now keep such text exactly as written, in
+  strings, regexes and comments, both from the command line and from `-f` files (P0-030).
 - Regex matching on strings that contain newlines now agrees with gawk (coregex v0.12.30).
   Wrong in v0.2.3: `gsub(/.*\.txt/, "<>")` on `"q.txt\nz\nb.txt"` made 2 replacements
   instead of 1; `match("a.txt b.log", /[a-z]+\.(txt|log)/)` found the second word
