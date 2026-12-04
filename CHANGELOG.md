@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-04
+
 ### Changed
 - **Go 1.27.4+ is now required** (was 1.25.4): coregex v0.12.25+ requires it, and earlier
   1.27 releases carry standard-library vulnerabilities fixed in Go 1.27.3 and 1.27.4
@@ -35,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kept only the low byte of each UTF-8 character, so `print "привет"` printed garbage, and
   a character whose low byte is a quote, slash, backslash, newline or NUL ended a string, a
   regex or the whole program early. Programs now keep such text exactly as written, in
-  strings, regexes and comments, both from the command line and from `-f` files (P0-030).
+  strings, regexes and comments, both from the command line and from `-f` files.
 - Regex matching on strings that contain newlines now agrees with gawk (coregex v0.12.30).
   Wrong in v0.2.3: `gsub(/.*\.txt/, "<>")` on `"q.txt\nz\nb.txt"` made 2 replacements
   instead of 1; `match("a.txt b.log", /[a-z]+\.(txt|log)/)` found the second word
@@ -238,7 +240,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - wordcount: -6%
 - filter: -2%
 
-[Unreleased]: https://github.com/kolkov/uawk/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/kolkov/uawk/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/kolkov/uawk/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/kolkov/uawk/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/kolkov/uawk/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/kolkov/uawk/compare/v0.2.0...v0.2.1
