@@ -122,9 +122,8 @@ Source → Lexer → Parser → AST → Semantic Analysis → Compiler → Optim
 
 ### Extensions
 - `-j N` parallel execution
-- `-c` Unicode character operations
 - `--posix` / `--no-posix` regex mode
-- Debug flags (-d, -da, -dt)
+- Debug flags (`-da` disassembly, `-dp` parallel analysis)
 
 ## License
 

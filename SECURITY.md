@@ -6,8 +6,8 @@ uawk is currently in experimental release (v0.x.x). We provide security updates 
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.1.x   | :white_check_mark: |
-| < 0.1.0 | :x:                |
+| 0.2.x   | :white_check_mark: |
+| < 0.2.0 | :x:                |
 
 Future stable releases (v1.0+) will follow semantic versioning with LTS support.
 
@@ -173,7 +173,7 @@ BEGIN { FS = "" }  # Every character becomes a field
 **Mitigation**:
 - ✅ **Go runtime limits** - GOMEMLIMIT environment variable
 - ✅ **Container limits** - Use cgroups memory limits
-- 🔄 **VM limits** - Planned for v0.2.0 (max array size, max string length)
+- 🔄 **VM limits** - Not implemented yet (max array size, max string length)
 
 **User Best Practices**:
 ```go

@@ -2,7 +2,7 @@
 
 > **Strategic Focus**: High-performance AWK interpreter with parallel execution
 
-**Last Updated**: 2026-01-12 | **Current Version**: v0.2.0 | **Next**: v0.2.1 | **Target**: v1.0.0 stable
+**Last Updated**: 2026-12-04 | **Current Version**: v0.2.4 | **Next**: v0.3.0 | **Target**: v1.0.0 stable
 
 ---
 
@@ -12,7 +12,7 @@ Build a **production-ready, high-performance AWK interpreter** for Go that signi
 
 ### Current State vs Target
 
-| Metric | Current (v0.2.0) | Target (v1.0.0) |
+| Metric | Current (v0.2.4) | Target (v1.0.0) |
 |--------|------------------|-----------------|
 | Performance vs GoAWK | **16/16 benchmarks won** | ✅ Achieved |
 | Best improvement | **16x faster** (alternation) | ✅ Achieved |
@@ -31,11 +31,10 @@ Build a **production-ready, high-performance AWK interpreter** for Go that signi
 ```
 v0.1.x (Done) ✅ → Stack VM, VM Perf V2, coregex optimizations
          ↓
-v0.2.0 (Done) ✅ → Parallel execution, global opcodes, 16/16 wins
+v0.2.x (Done) ✅ → Parallel execution, lazy ENVIRON, regex correctness and
+                    security fixes, non-ASCII lexer fix, Go 1.27.4
          ↓
-v0.2.1 (Current) → Lazy ENVIRON (-56% VM creation)
-         ↓
-v0.3.0 → I/O optimizations, rand pooling, memory optimizations
+v0.3.0 (Next) → I/O optimizations, rand pooling, memory optimizations
          ↓
 v0.4.0 → SIMD field splitting, projection pushdown
          ↓
@@ -49,6 +48,8 @@ v1.0.0 STABLE → Production release with API stability guarantee
 - ✅ **v0.1.0**: Stack VM interpreter, full AWK compatibility, coregex integration
 - ✅ **v0.1.1-v0.1.6**: coregex updates, VM Perf V2, type specialization
 - ✅ **v0.2.0**: Parallel execution, global array opcodes, 16/16 benchmark wins
+- ✅ **v0.2.1-v0.2.4**: Lazy ENVIRON, regex correctness and security fixes, non-ASCII
+  string literals, coregex v0.12.30, Go 1.27.4
 
 ---
 
@@ -70,7 +71,7 @@ v1.0.0 STABLE → Production release with API stability guarantee
 
 ---
 
-## v0.2.1 - Lazy Optimizations (IN PROGRESS)
+## v0.2.1 - Lazy Optimizations (RELEASED)
 
 **Goal**: Reduce VM creation overhead for common cases
 
