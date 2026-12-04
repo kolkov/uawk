@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.4] - 2026-12-04
 
 ### Changed
-- **Go 1.27.4+ is now required** (was 1.25.4): coregex v0.12.25+ requires it, and earlier
-  1.27 releases carry standard-library vulnerabilities fixed in Go 1.27.3 and 1.27.4
-  (GO-2026-6809 in crypto/x509, GO-2026-6859 in net/http)
+- **Go 1.27.4+ is now required** (was 1.25.4): coregex v0.12.25+ requires Go 1.27.1; uawk
+  requires 1.27.4 because earlier 1.27 releases carry standard-library vulnerabilities
+  fixed in Go 1.27.3 and 1.27.4 (GO-2026-6809 in crypto/x509, GO-2026-6859 in net/http)
 - Updated coregex to v0.12.30 (from v0.12.8)
   - **v0.12.21**: Tagged start states, DFA multiline `$` fix, 1100x fewer mallocs in FindAll
   - **v0.12.22**: Lazy memory architecture, per-pattern memory overhead 16x → ~3x vs stdlib
@@ -59,9 +59,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `/[а-я]+[0-9]+/` did not match `р1` and matched `ð1`
   - `\n`, `\t` and `\D` inside brackets were read as the letters `n`, `t`, `D`, and `\s`
     also matched `\v`, unlike the regex engine
+  As a result, `\s` now follows Go's definition, `[\t\n\f\r ]`, and no longer matches
+  `\v` (gawk's `[[:space:]]` still does).
 - The literal prefilter no longer rejects matching lines. It took optional characters for
   required ones: `"ab" ~ /^abc*/`, `"b_" ~ /^a?[a-z]*/` and `"xyz abc" ~ /xyz.*abcd?/`
   were 0, and `(?i)` was ignored the same way. Literals are now taken from the parsed regex.
+  A literal containing U+FFFD is left out of the prefilter: the engine matches each
+  invalid UTF-8 input byte as U+FFFD, which a raw-byte comparison cannot see.
 
 ### Security
 - A regex with a character range ending at byte 0xFF, such as `[a-\xff]`, made uawk loop

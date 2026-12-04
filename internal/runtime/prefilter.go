@@ -4,6 +4,7 @@ package runtime
 import (
 	"regexp/syntax"
 	"strings"
+	"unicode/utf8"
 )
 
 // LiteralInfo holds extracted literal substrings from a regex pattern.
@@ -78,6 +79,14 @@ func extractLiterals(pattern string) *LiteralInfo {
 	}
 	for i, sub := range subs {
 		if sub.Op == syntax.OpLiteral && sub.Flags&syntax.FoldCase == 0 {
+			// The engine (coregex since v0.12.28) matches each invalid UTF-8
+			// input byte as U+FFFD, so a literal containing U+FFFD can match
+			// bytes that a raw-byte comparison never sees. Such a literal
+			// cannot prefilter: end the run before it and leave it out.
+			if strings.ContainsRune(string(sub.Rune), utf8.RuneError) {
+				flush(i)
+				continue
+			}
 			if runStart < 0 {
 				runStart = i
 			}
