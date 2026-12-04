@@ -8,7 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- **Go 1.27.1+ is now required** (was 1.25.4): coregex v0.12.25+ requires it
+- **Go 1.27.4+ is now required** (was 1.25.4): coregex v0.12.25+ requires it, and earlier
+  1.27 releases carry standard-library vulnerabilities fixed in Go 1.27.3 and 1.27.4
+  (GO-2026-6809 in crypto/x509, GO-2026-6859 in net/http)
 - Updated coregex to v0.12.30 (from v0.12.8)
   - **v0.12.21**: Tagged start states, DFA multiline `$` fix, 1100x fewer mallocs in FindAll
   - **v0.12.22**: Lazy memory architecture, per-pattern memory overhead 16x → ~3x vs stdlib
@@ -22,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     across newlines, as in stdlib ([coregex#191](https://github.com/coregx/coregex/issues/191),
     a regression in v0.12.15–v0.12.29); leftmost match for suffix-set patterns
 - Updated github.com/coregx/ahocorasick to v0.3.1 (from v0.1.0, indirect)
-- Updated golang.org/x/sys to v0.49.0 (from v0.42.0, indirect)
+- Updated golang.org/x/sys to v0.50.0 (from v0.42.0, indirect)
 - CI and release workflows use Go 1.27
 
 ### Removed
